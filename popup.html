@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ConTrack</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app-bg flex flex-col h-full">
+    <!-- Top Bar -->
+    <header class="px-4 pt-3.5 pb-3 bg-[#08080a]/85 backdrop-blur-xl border-b border-white/[0.07] z-20">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-[30px] h-[30px] rounded-[9px] bg-[#121216] border border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] grid place-items-center" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M18.36 6.64A9 9 0 1 0 18.36 17.36" stroke="#f4f4f5" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="19" cy="12" r="2.6" fill="#ef4444"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-[14px] font-semibold tracking-[-0.025em] text-white leading-tight">ConTrack</h1>
+            <!-- <span id="syncStatus" class="text-[10.5px] text-[#63636e] tabular-nums">Made By A</span> -->
+            <span id="syncStatus" class="text-[10.5px] text-[#63636e] tabular-nums">Syncing...</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="demoBtn" class="h-7 px-2.5 rounded-lg bg-[#141418]/75 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] text-zinc-400 text-[11.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition hover:bg-[#1e1e24] hover:text-white hover:border-white/[0.14]" title="Fire a demo notification">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Demo</span>
+          </button>
+
+          <button id="authBtn" class="h-7 px-2.5 rounded-lg bg-[#141418]/75 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] text-zinc-400 text-[11.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition hover:bg-[#1e1e24] hover:text-white hover:border-white/[0.14]" title="Connect Google Calendar">
+            <span id="authDot" class="w-1.5 h-1.5 rounded-full bg-zinc-600 transition-all"></span>
+            <span id="authLabel">Login</span>
+          </button>
+
+          <button id="refreshBtn" class="w-7 h-7 rounded-lg bg-[#141418]/75 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] text-zinc-400 inline-flex items-center justify-center cursor-pointer transition hover:bg-[#1e1e24] hover:text-white hover:border-white/[0.14]" title="Refresh contest feed">
+            <svg id="refreshIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sliding Segmented Control -->
+      <nav class="relative grid grid-cols-3 bg-white/[0.035] border border-white/[0.07] rounded-[10px] p-[3px]" role="tablist">
+        <div id="segIndicator" class="absolute top-[3px] left-[3px] w-[calc((100%-6px)/3)] h-[calc(100%-6px)] rounded-[7px] bg-[#1d1d22] border border-white/[0.07] shadow-[0_1px_3px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.05)] transition-transform duration-200 ease-out pointer-events-none"></div>
+        <button class="seg-btn relative z-10 py-1.5 px-2 text-[12px] font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors text-white" data-tab="upcoming" data-idx="0" role="tab">
+          Upcoming
+        </button>
+        <button class="seg-btn relative z-10 py-1.5 px-2 text-[12px] font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors text-zinc-400 hover:text-zinc-200" data-tab="tracked" data-idx="1" role="tab">
+          Tracked <span id="trackedCount" class="seg-badge text-[10px] font-semibold tabular-nums px-1.5 py-[1px] rounded-full bg-white/[0.07] text-zinc-400 transition-colors">0</span>
+        </button>
+        <button class="seg-btn relative z-10 py-1.5 px-2 text-[12px] font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors text-zinc-400 hover:text-zinc-200" data-tab="presets" data-idx="2" role="tab">
+          Presets
+        </button>
+      </nav>
+    </header>
+
+    <!-- Precision Next-Up Hero Card -->
+    <section id="nextUpCard" class="hidden mx-4 mt-2.5 px-3.5 pt-2.5 pb-2.5 rounded-xl bg-gradient-to-br from-red-500/10 to-[#121216]/90 border border-red-500/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+      <div class="flex items-center justify-between mb-1">
+        <div class="inline-flex items-center gap-1.5 text-[9.5px] font-bold tracking-[0.07em] text-red-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+          <span id="heroEyebrow">NEXT TRACKED</span>
+        </div>
+        <div class="flex gap-1">
+          <button id="heroEditBtn" class="w-[22px] h-[22px] rounded-md bg-white/[0.06] border border-white/[0.08] text-zinc-400 grid place-items-center cursor-pointer transition hover:bg-white/[0.14] hover:text-white" title="Edit reminder">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
+          <a id="heroLink" href="#" target="_blank" class="w-[22px] h-[22px] rounded-md bg-white/[0.06] border border-white/[0.08] text-zinc-400 grid place-items-center transition hover:bg-white/[0.14] hover:text-white" title="Open contest">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="flex items-baseline justify-between gap-3 mb-2">
+        <div id="heroTitle" class="text-[12.5px] font-semibold text-white truncate min-w-0"></div>
+        <div id="heroClock" class="font-mono text-[13px] font-semibold tabular-nums text-white shrink-0 tracking-[-0.02em]">--:--:--</div>
+      </div>
+      <div class="h-[3px] rounded-full bg-white/[0.08] overflow-hidden">
+        <div id="heroProgressBar" class="h-full w-0 rounded-full bg-red-500 transition-all duration-500"></div>
+      </div>
+    </section>
+
+    <!-- Main Scroll Area -->
+    <main class="custom-scroll flex-1 overflow-y-auto px-4 pt-3 pb-5">
+      <!-- UPCOMING TAB -->
+      <section id="upcoming" class="tab-view block animate-fade-in">
+        <div class="flex flex-col gap-2 mb-3">
+          <div class="relative flex items-center">
+            <svg class="absolute left-2.5 text-[#63636e] pointer-events-none" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="searchInput" placeholder="Filter contests..." autocomplete="off" class="w-full h-[33px] pl-[30px] pr-8 bg-[#141418]/70 border border-white/[0.07] rounded-lg text-zinc-100 text-[12.5px] placeholder-[#63636e] outline-none transition focus:border-white/[0.16] focus:bg-[#121216]" />
+            <button id="clearSearchBtn" class="hidden absolute right-[7px] w-5 h-5 rounded-[5px] bg-white/[0.08] text-zinc-400 grid place-items-center cursor-pointer hover:text-white hover:bg-white/[0.15]" aria-label="Clear search">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+            <kbd id="searchKbd" class="absolute right-2.5 pointer-events-none font-mono text-[10px] px-1.5 py-[1px] rounded bg-white/[0.06] border border-white/[0.07] text-[#63636e]">/</kbd>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5" id="platformFilters">
+            <button class="filter-pill h-[26px] px-2.5 rounded-full border text-[11.5px] inline-flex items-center gap-1.5 cursor-pointer transition bg-white text-zinc-950 border-white font-semibold" data-platform="ALL">All <span class="f-cnt text-[10px] opacity-60 tabular-nums" data-cnt="ALL">0</span></button>
+            <button class="filter-pill h-[26px] px-2.5 rounded-full border text-[11.5px] inline-flex items-center gap-1.5 cursor-pointer transition bg-transparent text-zinc-400 border-white/[0.07] font-medium hover:border-white/[0.14] hover:text-zinc-100" data-platform="Codeforces"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>CF <span class="f-cnt text-[10px] opacity-60 tabular-nums" data-cnt="Codeforces">0</span></button>
+            <button class="filter-pill h-[26px] px-2.5 rounded-full border text-[11.5px] inline-flex items-center gap-1.5 cursor-pointer transition bg-transparent text-zinc-400 border-white/[0.07] font-medium hover:border-white/[0.14] hover:text-zinc-100" data-platform="LeetCode"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>LC <span class="f-cnt text-[10px] opacity-60 tabular-nums" data-cnt="LeetCode">0</span></button>
+            <button class="filter-pill h-[26px] px-2.5 rounded-full border text-[11.5px] inline-flex items-center gap-1.5 cursor-pointer transition bg-transparent text-zinc-400 border-white/[0.07] font-medium hover:border-white/[0.14] hover:text-zinc-100" data-platform="CodeChef"><span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>CC <span class="f-cnt text-[10px] opacity-60 tabular-nums" data-cnt="CodeChef">0</span></button>
+
+
+            <button class="filter-pill h-[26px] px-2.5 rounded-full border text-[11.5px] inline-flex items-center gap-1.5 cursor-pointer transition bg-transparent text-zinc-400 border-white/[0.07] font-medium hover:border-white/[0.14] hover:text-zinc-100" data-platform="AtCoder"><span class="w-1.5 h-1.5 rounded-full bg-[#fffb00]"></span>AC <span class="f-cnt text-[10px] opacity-60 tabular-nums" data-cnt="AtCoder">0</span></button>
+
+
+
+            <button class="filter-pill h-[26px] px-2.5 rounded-full border text-[11.5px] inline-flex items-center gap-1.5 cursor-pointer transition bg-transparent text-zinc-400 border-white/[0.07] font-medium hover:border-white/[0.14] hover:text-zinc-100" data-platform="GFG"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>GFG <span class="f-cnt text-[10px] opacity-60 tabular-nums" data-cnt="GFG">0</span></button>
+            <button class="filter-pill h-[26px] px-2.5 rounded-full border text-[11.5px] inline-flex items-center gap-1.5 cursor-pointer transition bg-transparent text-zinc-400 border-white/[0.07] font-medium hover:border-white/[0.14] hover:text-zinc-100" data-platform="HackerEarth"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>HE <span class="f-cnt text-[10px] opacity-60 tabular-nums" data-cnt="HackerEarth">0</span></button>
+          </div>
+        </div>
+
+        <div id="contestList" class="flex flex-col gap-2"></div>
+      </section>
+
+      <!-- TRACKED TAB -->
+      <section id="tracked" class="tab-view hidden animate-fade-in">
+        <div id="trackedHeaderBar" class="hidden flex items-center justify-between px-2.5 py-2 mb-2.5 rounded-lg bg-white/[0.035] border border-white/[0.07] text-[11.5px] text-zinc-400">
+          <span>Ended contests found</span>
+          <button id="clearPastBtn" class="text-red-300 font-semibold cursor-pointer hover:underline">Clear ended</button>
+        </div>
+        <div id="trackedList" class="flex flex-col gap-2"></div>
+      </section>
+
+      <!-- PRESETS TAB -->
+      <section id="presets" class="tab-view hidden animate-fade-in">
+        <div class="bg-[#141418]/75 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-xl p-3.5">
+          <div>
+            <h2 class="text-[13.5px] font-semibold text-white">Default Reminder Profile</h2>
+            <p class="text-[11.5px] text-zinc-400 mt-0.5 mb-3">Applied instantly whenever you click <strong class="text-zinc-200">Track</strong> on any contest.</p>
+          </div>
+
+          <div id="defaultPresetsContainer" class="flex flex-wrap gap-1.5 mb-3"></div>
+
+          <div class="flex gap-1.5">
+            <input type="number" id="presetCustomVal" min="1" max="10080" placeholder="Custom" class="w-[88px] h-[29px] bg-[#09090b] border border-white/[0.07] rounded-lg text-zinc-100 px-2.5 text-[12px] outline-none focus:border-white/[0.16]" />
+            <select id="presetCustomUnit" class="flex-1 h-[29px] bg-[#09090b] border border-white/[0.07] rounded-lg text-zinc-100 px-2 text-[12px] outline-none focus:border-white/[0.16]">
+              <option value="1">Minutes</option>
+              <option value="60">Hours</option>
+              <option value="1440">Days</option>
+            </select>
+            <button id="addPresetCustomBtn" class="h-[29px] px-3 rounded-lg bg-white/[0.055] border border-white/[0.07] text-zinc-100 text-[11.5px] font-semibold cursor-pointer transition hover:bg-white/[0.11] hover:border-white/[0.14]">Add</button>
+          </div>
+
+          <div class="h-px bg-white/[0.07] my-3.5"></div>
+
+          <div class="flex flex-col gap-3">
+            <label class="flex items-center justify-between gap-3 cursor-pointer">
+              <div class="flex flex-col">
+                <span class="text-[12.5px] font-medium text-zinc-100">Auto-open contest tab</span>
+                <span class="text-[11px] text-[#63636e]">Opens the contest URL 5 minutes before start</span>
+              </div>
+              <input type="checkbox" id="defaultAutoOpen" class="sr-only peer" />
+              <span class="relative w-[34px] h-5 rounded-full bg-zinc-800 border border-white/[0.07] shrink-0 transition-colors peer-checked:bg-red-500 peer-checked:border-red-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:w-3.5 after:h-3.5 after:rounded-full after:bg-zinc-400 after:transition-all peer-checked:after:translate-x-[14px] peer-checked:after:bg-white"></span>
+            </label>
+
+            <label class="flex items-center justify-between gap-3 cursor-pointer">
+              <div class="flex flex-col">
+                <span class="text-[12.5px] font-medium text-zinc-100">Google Calendar sync</span>
+                <span class="text-[11px] text-[#63636e]">Automatically creates a Calendar event on Track</span>
+              </div>
+              <input type="checkbox" id="defaultSyncCal" class="sr-only peer" />
+              <span class="relative w-[34px] h-5 rounded-full bg-zinc-800 border border-white/[0.07] shrink-0 transition-colors peer-checked:bg-red-500 peer-checked:border-red-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:w-3.5 after:h-3.5 after:rounded-full after:bg-zinc-400 after:transition-all peer-checked:after:translate-x-[14px] peer-checked:after:bg-white"></span>
+            </label>
+          </div>
+
+          <button id="savePresetsBtn" class="w-full h-[34px] mt-3.5 rounded-lg bg-white text-zinc-950 text-[12.5px] font-semibold cursor-pointer transition hover:bg-zinc-200">Save Default Profile</button>
+        </div>
+
+        <!-- Consumer 1-Click Google Calendar Card -->
+        <div class="mt-2.5 bg-[#141418]/75 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-xl p-3.5">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-[13px] font-semibold text-white">Google Calendar</h2>
+              <p id="gcalStatusText" class="text-[11.5px] text-zinc-400 mt-0.5">Not connected</p>
+            </div>
+            <button id="gcalToggleBtn" class="h-7 px-3 rounded-lg bg-white text-zinc-950 text-[11.5px] font-semibold cursor-pointer transition hover:bg-zinc-200">Sign in</button>
+          </div>
+        </div>
+
+        <div class="mt-2.5 bg-[#141418]/75 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-xl px-3.5 py-2.5">
+          <span class="block text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#63636e] mb-2">Keyboard Shortcuts</span>
+          <div class="flex justify-between text-[11.5px] text-zinc-400">
+            <div><kbd class="font-mono text-[10px] px-1.5 py-[1px] rounded bg-white/[0.06] border border-white/[0.07] text-[#63636e]">/</kbd> Search</div>
+            <div><kbd class="font-mono text-[10px] px-1.5 py-[1px] rounded bg-white/[0.06] border border-white/[0.07] text-[#63636e]">1</kbd><kbd class="font-mono text-[10px] px-1.5 py-[1px] rounded bg-white/[0.06] border border-white/[0.07] text-[#63636e] ml-0.5">2</kbd><kbd class="font-mono text-[10px] px-1.5 py-[1px] rounded bg-white/[0.06] border border-white/[0.07] text-[#63636e] ml-0.5">3</kbd> Switch tabs</div>
+            <div><kbd class="font-mono text-[10px] px-1.5 py-[1px] rounded bg-white/[0.06] border border-white/[0.07] text-[#63636e]">Esc</kbd> Close</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Frosted Bottom Sheet Modal -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 bg-black/70 backdrop-blur-[5px] flex items-end z-50 animate-fade-in">
+    <div class="w-full bg-[#111115] border-t border-white/[0.14] rounded-t-[18px] px-4 pt-2.5 pb-4 shadow-[0_-12px_40px_rgba(0,0,0,0.65)] animate-sheet-up" role="dialog" aria-modal="true">
+      <div class="w-[34px] h-1 rounded-full bg-white/15 mx-auto mb-3"></div>
+      <div class="flex items-start justify-between gap-2.5 mb-3.5">
+        <div>
+          <span id="modalPlatform" class="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-zinc-100 px-2 py-0.5 rounded-md bg-white/[0.055]"></span>
+          <h2 id="modalTitle" class="text-[14px] font-semibold text-white mt-1.5 leading-snug"></h2>
+          <p id="modalTime" class="text-[11.5px] text-zinc-400 mt-0.5"></p>
+        </div>
+        <button id="closeModalBtn" class="w-[26px] h-[26px] rounded-[7px] bg-white/[0.05] border border-white/[0.07] text-zinc-400 grid place-items-center cursor-pointer transition hover:text-white hover:bg-white/[0.12]" aria-label="Close">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10.5px] font-bold uppercase tracking-[0.06em] text-[#63636e]">Reminder Offsets</span>
+          <span id="nextFirePreview" class="text-[11px] text-red-300 tabular-nums"></span>
+        </div>
+
+        <div id="modalChips" class="flex flex-wrap gap-1.5 mb-3"></div>
+
+        <div class="flex gap-1.5">
+          <input type="number" id="modalCustomVal" min="1" max="10080" placeholder="Custom" class="w-[88px] h-[29px] bg-[#09090b] border border-white/[0.07] rounded-lg text-zinc-100 px-2.5 text-[12px] outline-none focus:border-white/[0.16]" />
+          <select id="modalCustomUnit" class="flex-1 h-[29px] bg-[#09090b] border border-white/[0.07] rounded-lg text-zinc-100 px-2 text-[12px] outline-none focus:border-white/[0.16]">
+            <option value="1">Min</option>
+            <option value="60">Hr</option>
+            <option value="1440">Day</option>
+          </select>
+          <button id="addModalCustomBtn" class="h-[29px] px-3 rounded-lg bg-white/[0.055] border border-white/[0.07] text-zinc-100 text-[11.5px] font-semibold cursor-pointer transition hover:bg-white/[0.11] hover:border-white/[0.14]">+ Add</button>
+        </div>
+
+        <div class="h-px bg-white/[0.07] my-3.5"></div>
+
+        <div class="flex flex-col gap-3">
+          <label class="flex items-center justify-between gap-3 cursor-pointer">
+            <div class="flex flex-col">
+              <span class="text-[12.5px] font-medium text-zinc-100">Auto-open contest tab</span>
+              <span class="text-[11px] text-[#63636e]">Launches 5 min before start</span>
+            </div>
+            <input type="checkbox" id="autoOpenToggle" class="sr-only peer" />
+            <span class="relative w-[34px] h-5 rounded-full bg-zinc-800 border border-white/[0.07] shrink-0 transition-colors peer-checked:bg-red-500 peer-checked:border-red-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:w-3.5 after:h-3.5 after:rounded-full after:bg-zinc-400 after:transition-all peer-checked:after:translate-x-[14px] peer-checked:after:bg-white"></span>
+          </label>
+
+          <label class="flex items-center justify-between gap-3 cursor-pointer">
+            <div class="flex flex-col">
+              <span class="text-[12.5px] font-medium text-zinc-100">Sync to Google Calendar</span>
+              <span class="text-[11px] text-[#63636e]">Pushes event with up to 5 reminders</span>
+            </div>
+            <input type="checkbox" id="syncCalToggle" class="sr-only peer" />
+            <span class="relative w-[34px] h-5 rounded-full bg-zinc-800 border border-white/[0.07] shrink-0 transition-colors peer-checked:bg-red-500 peer-checked:border-red-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:w-3.5 after:h-3.5 after:rounded-full after:bg-zinc-400 after:transition-all peer-checked:after:translate-x-[14px] peer-checked:after:bg-white"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between mt-4 pt-3 border-t border-white/[0.07]">
+        <button id="deleteRemBtn" class="hidden h-7 px-3 rounded-lg bg-red-500/15 border border-red-500/25 text-red-300 text-[11.5px] font-semibold cursor-pointer transition hover:bg-red-500 hover:border-red-500 hover:text-white">Remove</button>
+        <div class="flex gap-1.5 ml-auto">
+          <button id="cancelModalBtn" class="h-7 px-3 rounded-lg text-zinc-400 text-[11.5px] font-semibold cursor-pointer transition hover:text-white hover:bg-white/[0.06]">Cancel</button>
+          <button id="saveModalBtn" class="h-7 px-3 rounded-lg bg-white text-zinc-950 text-[11.5px] font-semibold cursor-pointer transition hover:bg-zinc-200">Save Reminder</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast with optional Undo action -->
+  <div id="toast" class="hidden fixed bottom-3.5 left-1/2 -translate-x-1/2 bg-[#1c1c22] text-white border border-white/[0.14] px-3 py-1.5 rounded-full text-[12px] font-medium shadow-[0_10px_30px_rgba(0,0,0,0.6)] inline-flex items-center gap-2.5 z-50 whitespace-nowrap animate-toast-in">
+    <span id="toastText"></span>
+    <button id="toastAction" class="hidden bg-red-500/20 text-red-300 text-[11.5px] font-semibold px-2 py-0.5 rounded-full cursor-pointer transition hover:bg-red-500 hover:text-white">Undo</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

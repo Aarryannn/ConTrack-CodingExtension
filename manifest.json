@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "Contest Tracker",
+  "version": "3.3.0",
+  "description": "Precision coding contest tracker (CF, LC, CC, AtCoder, GFG, HackerEarth) with custom reminders, 1-click Google Calendar sync, and live countdown.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA7T8F5rvbgDB+7WBqf+y8tFmi35cj00ZzqgngGED1sMZ8QoL8nsyJuBFlOIQjZb+wILpgXR6GEMy85NYXpnyl5Ohal6ZOluqZD5N7fLpeqVPo12uDHp27qYn8Tqnic++HLNF4NZQ9n63v32BvjOzSldPAIMPFroe7+F5EFtAwNwONtYnKoc05H1fpl4zCkGdYOHr1m+fWCQjFSiZ16QOaOKGX0Wung0I1/qX3e7VIrUs2KlqjA3+YIIkHPt3xSBbf2eNG7AjAxpR7gxofJM8exyaGMOTvr6e39gofYmWbe35uozZh5iwFDollpdX3KQHwwA2eGxbv9OdOJsk+oYeCMwIDAQAB",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications",
+    "identity",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://codeforces.com/api/*",
+    "https://leetcode.com/graphql",
+    "https://www.codechef.com/api/*",
+    "https://practiceapi.geeksforgeeks.org/*",
+    "https://atcoder.jp/*",
+    "https://www.googleapis.com/*",
+    "https://oauth2.googleapis.com/*"
+  ],
+  "oauth2": {
+    "client_id": "590642488432-vmucn3c7laakparhkc04o7q5e8aucbbl.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/calendar.events"
+    ]
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
+  }
+}
